@@ -1,3 +1,4 @@
+
 using System;
 using System.Drawing;
 using System.IO;
@@ -16,6 +17,23 @@ static class Program
     {
         ApplicationConfiguration.Initialize();
         Application.Run(new MainForm());
+    }
+
+    private static bool IsAllowedHost(string? rawUri)
+    {
+        if (string.IsNullOrWhiteSpace(rawUri))
+            return false;
+
+        if (!Uri.TryCreate(rawUri, UriKind.Absolute, out var uri))
+            return false;
+
+        if (uri.Scheme is not ("https" or "http"))
+            return false;
+
+        string host = uri.Host.ToLowerInvariant();
+        return host == "microtv.cv"
+            || host == "link.microtv.cv"
+            || host.EndsWith(".microtv.cv");
     }
 
     private sealed class MainForm : Form
@@ -47,17 +65,4 @@ static class Program
             );
 
             var env = await CoreWebView2Environment.CreateAsync(null, userDataFolder);
-            await _webView.EnsureCoreWebView2Async(env);
-
-            _webView.CoreWebView2.Settings.AreDefaultContextMenusEnabled = true;
-            _webView.CoreWebView2.Settings.IsStatusBarEnabled = false;
-            _webView.CoreWebView2.NewWindowRequested += (_, e) =>
-            {
-                e.Handled = true;
-                _webView.CoreWebView2.Navigate(e.Uri);
-            };
-
-            _webView.CoreWebView2.Navigate(StartUrl);
-        }
-    }
-}
+            await _webView.EnsureCoreWebView2
