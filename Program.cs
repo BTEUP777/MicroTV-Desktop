@@ -69,7 +69,6 @@ static class Program
             var settings = _webView.CoreWebView2.Settings;
             settings.AreDefaultContextMenusEnabled = true;
             settings.IsStatusBarEnabled = false;
-            settings.ArePopupsEnabled = false;
 
             _webView.CoreWebView2.NewWindowRequested += (_, e) =>
             {
