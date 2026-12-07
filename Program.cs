@@ -1,4 +1,3 @@
-
 using System;
 using System.Drawing;
 using System.IO;
@@ -65,4 +64,31 @@ static class Program
             );
 
             var env = await CoreWebView2Environment.CreateAsync(null, userDataFolder);
-            await _webView.EnsureCoreWebView2
+            await _webView.EnsureCoreWebView2Async(env);
+
+            var settings = _webView.CoreWebView2.Settings;
+            settings.AreDefaultContextMenusEnabled = true;
+            settings.IsStatusBarEnabled = false;
+            settings.ArePopupsEnabled = false;
+
+            _webView.CoreWebView2.NewWindowRequested += (_, e) =>
+            {
+                e.Handled = true;
+                if (IsAllowedHost(e.Uri))
+                {
+                    _webView.CoreWebView2.Navigate(e.Uri);
+                }
+            };
+
+            _webView.CoreWebView2.NavigationStarting += (_, e) =>
+            {
+                if (!IsAllowedHost(e.Uri))
+                {
+                    e.Cancel = true;
+                }
+            };
+
+            _webView.CoreWebView2.Navigate(StartUrl);
+        }
+    }
+}
