@@ -32,7 +32,10 @@ static class Program
         string host = uri.Host.ToLowerInvariant();
         return host == "microtv.cv"
             || host == "link.microtv.cv"
-            || host.EndsWith(".microtv.cv");
+            || host == "appst.dev"
+            || host == "play.appst.dev"
+            || host.EndsWith(".microtv.cv")
+            || host.EndsWith(".appst.dev");
     }
 
     private sealed class MainForm : Form
